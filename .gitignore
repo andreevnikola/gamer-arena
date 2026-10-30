@@ -44,11 +44,8 @@ next-env.d.ts
 # test output
 /.vitest/
 
-# graphify: commit graph.json + GRAPH_REPORT.md, ignore the rest
-/graphify-out/cache/
-/graphify-out/manifest.json
-/graphify-out/cost.json
-/graphify-out/.graphify_python
+# graphify: generated and machine-local. Rebuild with `npm run graphify:setup`
+/graphify-out/
 
 # legacy local SQLite files from before the Postgres migration
 /data/

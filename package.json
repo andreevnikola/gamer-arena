@@ -15,7 +15,9 @@
     "db:migrate": "tsx --env-file=.env src/data/migrate.ts",
     "db:seed": "tsx --env-file=.env scripts/seed.ts",
     "db:reset": "tsx --env-file=.env scripts/reset.ts && npm run db:migrate && npm run db:seed",
-    "setup": "npm run db:migrate && npm run db:seed"
+    "setup": "npm run db:migrate && npm run db:seed",
+    "graphify:setup": "sh scripts/setup-graphify.sh",
+    "graphify:rebuild": "sh scripts/setup-graphify.sh --rebuild"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

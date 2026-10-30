@@ -56,7 +56,7 @@ npm run db:generate    # after editing src/data/schema.ts: generate a new migrat
 - **Pages read the database at request time** (Next.js Cache Components: `await connection()` inside `<Suspense>`). Keep that pattern for new pages or the data freezes at build time.
 - **`npm install` prints audit and script-approval warnings** from dev tooling. They do not affect the app.
 - **Unit of work:** inside `unitOfWork.run(...)` only await repository calls (the transaction and a serialising advisory lock are held for the whole callback).
-- **Graphify** (code exploration, optional): `uv tool install graphifyy`, then see the Graphify section in `CLAUDE.md`. The graph lives in `graphify-out/`.
+- **Graphify** (code exploration, optional): run `npm run graphify:setup` (installs graphify via uv, the git hooks, and builds the graph). The graph lives in `graphify-out/` and is gitignored.
 - **ERD diagram** is in `docs/erd.png` (SVG alongside); the Google Doc references it.
 
 ## Project layout

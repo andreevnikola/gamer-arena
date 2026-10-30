@@ -89,6 +89,6 @@ Rules:
 Project setup:
 - Use it *before* grep/Read to find where things live and what a change affects: `graphify affected "<symbol>"` lists impacted nodes before refactors.
 - Built with `graphify extract . --code-only` then `graphify cluster-only . --no-label` (local AST, no LLM or API key). Scope in `.graphifyignore`.
-- `graph.json`, `GRAPH_REPORT.md`, `graph.html` are committed; cache files are ignored. Git hooks (`graphify hook install`) refresh the graph on commit/checkout.
-- `.claude/settings.json` hooks remind the agent to query the graph before searching; they are advisory and need the `graphify` CLI (`uv tool install graphifyy`).
+- `graphify-out/` is generated and gitignored (never commit it: the post-commit hook rebuilds it and would leave the tree dirty after every commit). New clone: `npm run graphify:setup` installs the git hooks (they live in `.git/`, not cloned) and builds the graph. `npm run graphify:rebuild` forces a rebuild.
+- `.claude/settings.json` hooks remind the agent to query the graph before searching; they are advisory and silently no-op when the `graphify` CLI or the graph is missing.
 - Include this rule in every subagent prompt that explores code.
