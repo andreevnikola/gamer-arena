@@ -1,4 +1,4 @@
-import type { IRepository, Repositories } from "@/repositories";
+import { InMemoryRepository, type Repositories } from "@/repositories";
 import type {
   Announcement,
   Game,
@@ -10,41 +10,6 @@ import type {
   TournamentTeam,
   User,
 } from "@/data/types";
-
-/** In-memory IRepository used to unit test the business layer without a database. */
-class InMemoryRepository<T extends { id: number }, TNew = Omit<T, "id">> implements IRepository<T, TNew> {
-  protected rows = new Map<number, T>();
-  private sequence = 0;
-
-  constructor(private readonly defaults: () => Partial<T> = () => ({})) {}
-
-  async getAll() {
-    return [...this.rows.values()].map((r) => ({ ...r }));
-  }
-  async getById(id: number) {
-    const row = this.rows.get(id);
-    return row ? { ...row } : undefined;
-  }
-  async add(entity: TNew) {
-    const row = { ...this.defaults(), ...(entity as object), id: ++this.sequence } as T;
-    this.rows.set(row.id, row);
-    return { ...row };
-  }
-  async update(entity: T) {
-    if (!this.rows.has(entity.id)) throw new Error(`missing ${entity.id}`);
-    this.rows.set(entity.id, { ...entity });
-    return { ...entity };
-  }
-  async delete(id: number) {
-    return this.rows.delete(id);
-  }
-  protected where(predicate: (row: T) => boolean) {
-    return [...this.rows.values()].filter(predicate).map((r) => ({ ...r }));
-  }
-  protected find(predicate: (row: T) => boolean) {
-    return this.where(predicate)[0];
-  }
-}
 
 const now = () => new Date("2026-01-01T00:00:00Z");
 

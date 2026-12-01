@@ -15,6 +15,7 @@ import type { Repositories } from "./interfaces";
 import { DbContext } from "./repository";
 
 export type * from "./interfaces";
+export { InMemoryRepository } from "./in-memory-repository";
 export { DbContext, DrizzleRepository, EntityNotFoundError, type IRepository } from "./repository";
 
 export function createRepositories(db: Db): Repositories {
