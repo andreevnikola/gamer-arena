@@ -11,23 +11,31 @@ import type {
   users,
 } from "./schema";
 
-export type User = InferSelectModel<typeof users>;
+/**
+ * Base contract every stored entity inherits: a numeric primary key.
+ * Repositories are generic over IEntity, so any model can be stored by the same CRUD code.
+ */
+export interface IEntity {
+  id: number;
+}
+
+export interface User extends InferSelectModel<typeof users>, IEntity {}
 export type NewUser = InferInsertModel<typeof users>;
-export type Game = InferSelectModel<typeof games>;
+export interface Game extends InferSelectModel<typeof games>, IEntity {}
 export type NewGame = InferInsertModel<typeof games>;
-export type Team = InferSelectModel<typeof teams>;
+export interface Team extends InferSelectModel<typeof teams>, IEntity {}
 export type NewTeam = InferInsertModel<typeof teams>;
-export type TeamMember = InferSelectModel<typeof teamMembers>;
+export interface TeamMember extends InferSelectModel<typeof teamMembers>, IEntity {}
 export type NewTeamMember = InferInsertModel<typeof teamMembers>;
-export type Tournament = InferSelectModel<typeof tournaments>;
+export interface Tournament extends InferSelectModel<typeof tournaments>, IEntity {}
 export type NewTournament = InferInsertModel<typeof tournaments>;
-export type TournamentTeam = InferSelectModel<typeof tournamentTeams>;
+export interface TournamentTeam extends InferSelectModel<typeof tournamentTeams>, IEntity {}
 export type NewTournamentTeam = InferInsertModel<typeof tournamentTeams>;
-export type Match = InferSelectModel<typeof matches>;
+export interface Match extends InferSelectModel<typeof matches>, IEntity {}
 export type NewMatch = InferInsertModel<typeof matches>;
-export type MatchResult = InferSelectModel<typeof matchResults>;
+export interface MatchResult extends InferSelectModel<typeof matchResults>, IEntity {}
 export type NewMatchResult = InferInsertModel<typeof matchResults>;
-export type Announcement = InferSelectModel<typeof announcements>;
+export interface Announcement extends InferSelectModel<typeof announcements>, IEntity {}
 export type NewAnnouncement = InferInsertModel<typeof announcements>;
 
 export type UserRole = User["role"];
