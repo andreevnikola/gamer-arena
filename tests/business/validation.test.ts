@@ -9,6 +9,7 @@ import {
   validateGame,
   validateProofUrl,
   validateScores,
+  validateTeamCount,
   validateTeamName,
   validateTournamentInput,
   validateUserRegistration,
@@ -143,5 +144,36 @@ describe("other validators", () => {
     expect(validateProofUrl("https://imgur.com/a.png")).toBe(true);
     expect(validateProofUrl("javascript:alert(1)")).toBe(false);
     expect(validateProofUrl("not a url")).toBe(false);
+  });
+});
+
+describe("validateTeamCount (bracket calculator input)", () => {
+  const error = (raw: string) => validateTeamCount(raw).errors.teamCount;
+
+  it("accepts whole numbers from 2 to 128, ignoring surrounding spaces", () => {
+    for (const raw of ["2", "8", "13", "128", " 16 ", "+4"]) expect(validateTeamCount(raw)).toEqual({ valid: true, errors: {} });
+  });
+
+  it("asks for a value when the field is empty", () => {
+    expect(error("")).toBe("Enter the number of teams.");
+    expect(error("   ")).toBe("Enter the number of teams.");
+  });
+
+  it("rejects text that is not a number", () => {
+    for (const raw of ["abc", "8 teams", "1e3", "0x10", "8,5", "--4"]) expect(error(raw)).toBe("Use digits only, for example 8.");
+  });
+
+  it("rejects zero and negative numbers", () => {
+    for (const raw of ["0", "-1", "-16", "-2.5"]) expect(error(raw)).toBe("The number of teams must be positive.");
+  });
+
+  it("rejects fractions", () => {
+    expect(error("2.5")).toBe("Teams come in whole numbers, for example 8.");
+  });
+
+  it("enforces the 2-128 boundaries", () => {
+    expect(error("1")).toBe("A bracket needs at least 2 teams.");
+    expect(error("129")).toBe("A bracket can have at most 128 teams.");
+    expect(error("100000")).toBe("A bracket can have at most 128 teams.");
   });
 });

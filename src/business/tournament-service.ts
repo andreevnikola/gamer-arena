@@ -1,10 +1,10 @@
 import type { Tournament, TournamentStatus } from "@/data/types";
 import type { Repositories } from "@/repositories";
-import { roundLabel } from "./bracket";
-import type { BracketDto, BracketMatchDto, TeamRefDto, TournamentSummaryDto } from "./dto";
+import { generateBracket, nextPowerOfTwo, roundLabel } from "./bracket";
+import type { BracketDto, BracketMatchDto, BracketPreviewDto, TeamRefDto, TournamentSummaryDto } from "./dto";
 import type { BracketService } from "./bracket-service";
 import { DomainError, type Clock } from "./errors";
-import { validateTournamentInput } from "./validation";
+import { validateTeamCount, validateTournamentInput } from "./validation";
 
 export interface CreateTournamentInput {
   gameId: number;
@@ -123,6 +123,54 @@ export class TournamentService {
       rounds: [...rounds.entries()]
         .sort(([a], [b]) => a - b)
         .map(([round, list]) => ({ round, label: roundLabel(round, totalRounds), matches: list })),
+    };
+  }
+
+  /**
+   * Bracket calculator: plans a single-elimination bracket for `rawTeamCount` teams
+   * (as typed in a form) without touching the database. Throws a validation
+   * DomainError with a `teamCount` field message for invalid input.
+   */
+  previewBracket(rawTeamCount: string): BracketPreviewDto {
+    const validation = validateTeamCount(rawTeamCount);
+    if (!validation.valid) throw new DomainError("validation", "Number of teams is invalid.", validation.errors);
+
+    const teamCount = Number(rawTeamCount.trim());
+    const seeds = Array.from({ length: teamCount }, (_, index) => index + 1);
+    const plan = generateBracket(seeds);
+    const bracketSize = nextPowerOfTwo(teamCount);
+    const rounds = Math.log2(bracketSize);
+    const seedRef = (seed: number | null): TeamRefDto | null => (seed === null ? null : { id: seed, name: `Seed ${seed}` });
+
+    return {
+      teamCount,
+      bracketSize,
+      rounds,
+      byes: bracketSize - teamCount,
+      matchesToPlay: teamCount - 1,
+      bracket: {
+        tournamentId: 0,
+        rounds: Array.from({ length: rounds }, (_, index) => {
+          const round = index + 1;
+          return {
+            round,
+            label: roundLabel(round, rounds),
+            matches: plan
+              .filter((match) => match.round === round)
+              .map((match) => ({
+                id: round * 1000 + match.position,
+                round,
+                position: match.position,
+                status: match.status,
+                teamA: seedRef(match.teamAId),
+                teamB: seedRef(match.teamBId),
+                scoreA: null,
+                scoreB: null,
+                winnerTeamId: match.winnerTeamId,
+              })),
+          };
+        }),
+      },
     };
   }
 

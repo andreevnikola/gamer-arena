@@ -97,6 +97,22 @@ export function validateTournamentInput(input: TournamentInput): ValidationResul
   return result(errors);
 }
 
+/**
+ * Validates the raw "number of teams" a person typed (form fields arrive as text).
+ * Accepts surrounding spaces; rejects empty, non-numeric, fractional, negative and out-of-range values.
+ */
+export function validateTeamCount(raw: string): ValidationResult {
+  const value = raw.trim();
+  const errors: FieldErrors = {};
+  if (value === "") errors.teamCount = "Enter the number of teams.";
+  else if (!/^[+-]?\d+(\.\d+)?$/.test(value)) errors.teamCount = "Use digits only, for example 8.";
+  else if (Number(value) <= 0) errors.teamCount = "The number of teams must be positive.";
+  else if (!Number.isInteger(Number(value))) errors.teamCount = "Teams come in whole numbers, for example 8.";
+  else if (Number(value) < MIN_PARTICIPANTS) errors.teamCount = `A bracket needs at least ${MIN_PARTICIPANTS} teams.`;
+  else if (Number(value) > MAX_PARTICIPANTS) errors.teamCount = `A bracket can have at most ${MAX_PARTICIPANTS} teams.`;
+  return result(errors);
+}
+
 export function validateGame(input: { name: string; genre: string; teamSize: number }): ValidationResult {
   const errors: FieldErrors = {};
   if (input.name.trim().length < 2) errors.name = "Name is required.";
