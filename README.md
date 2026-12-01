@@ -17,10 +17,11 @@ This repository holds **Sprint 1 only: Git, Trello, Data and Business layers**:
 - 9 entities (Drizzle schema, Postgres) with migrations and demo data
 - Repository layer: every model inherits `IEntity`; generic async `IRepository<T>` CRUD with two implementations (`DrizzleRepository<T>` on Postgres, `InMemoryRepository<T>` in memory), entity-specific repositories and a unit of work
 - Business layer: bracket generation (the "calculator" service), registration access check, validation, role checks, match results and disputes
-- A single showcase page (live bracket + tournament list) that proves the layers connect
-- 186 tests, about 95% coverage
+- A showcase page (live bracket + tournament list) that proves the layers connect
+- A bracket calculator page (`/calculator`): enter a number of teams and see rounds, byes and the seeded bracket; invalid input (empty, text, zero, negative, fractions, out of range) is rejected by the business layer and the message is shown under the field
+- 208 tests, about 95% coverage
 
-Not in Sprint 1: login/sessions, forms, team and registration screens, deployment.
+Not in Sprint 1: login/sessions, team and registration screens, data-entry forms.
 
 ## Stack
 
