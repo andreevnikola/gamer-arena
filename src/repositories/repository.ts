@@ -2,9 +2,13 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { asc, eq, sql, type InferInsertModel, type InferSelectModel } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import type { Db } from "@/data/db";
+import type { IEntity } from "@/data/types";
 
-/** Generic CRUD contract shared by every entity. No business logic belongs here. */
-export interface IRepository<T extends { id: number }, TNew = Omit<T, "id">> {
+/**
+ * Generic async CRUD contract shared by every entity (anything that inherits IEntity).
+ * No business logic belongs here.
+ */
+export interface IRepository<T extends IEntity, TNew = Omit<T, "id">> {
   getAll(): Promise<T[]>;
   getById(id: number): Promise<T | undefined>;
   add(entity: TNew): Promise<T>;
@@ -14,7 +18,7 @@ export interface IRepository<T extends { id: number }, TNew = Omit<T, "id">> {
 }
 
 export type IdTable = PgTable & { id: PgColumn };
-type Row<TTable extends IdTable> = InferSelectModel<TTable> & { id: number };
+type Row<TTable extends IdTable> = InferSelectModel<TTable> & IEntity;
 
 export class EntityNotFoundError extends Error {
   constructor(entity: string, id: number) {
