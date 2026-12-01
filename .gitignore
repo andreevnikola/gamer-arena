@@ -52,3 +52,5 @@ next-env.d.ts
 
 # legacy local SQLite files from before the Postgres migration
 /data/
+
+
